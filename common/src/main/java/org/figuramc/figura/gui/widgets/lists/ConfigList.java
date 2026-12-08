@@ -34,7 +34,7 @@ public class ConfigList extends AbstractList {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         int x = getX();
         int y = getY();
         int width = getWidth();
@@ -71,7 +71,7 @@ public class ConfigList extends AbstractList {
         }
 
         // children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
 
         // reset scissor
         gui.disableScissor();

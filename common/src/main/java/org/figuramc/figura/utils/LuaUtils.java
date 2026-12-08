@@ -1,5 +1,6 @@
 package org.figuramc.figura.utils;
 
+import net.minecraft.client.Minecraft;
 import com.google.gson.*;
 import com.mojang.brigadier.StringReader;
 import com.mojang.datafixers.util.Pair;
@@ -249,7 +250,7 @@ public class LuaUtils {
                         ItemStackComponentizationFix.ItemStackData data = optionalItemStackData.get();
                         ItemStackComponentizationFix.fixItemStack(data, data.tag);
 
-                        ItemStack stack = parse(level.registryAccess(), data.write().cast(NbtOps.INSTANCE)).orElse(ItemArgument.item(CommandBuildContext.simple(level.registryAccess(), level.enabledFeatures())).parse(new StringReader(string)).createItemStack(1));
+                        ItemStack stack = parse(level.registryAccess(), data.write().cast(NbtOps.INSTANCE)).orElse(ItemArgument.INSTANCE.parse(new StringReader(string), Minecraft.getInstance().getConnection().getSuggestionsProvider()).createItemStack(1));
                         LuaTable table = new LuaTable();
                         for (String key : nbtItem.keySet())
                             table.set(key, NbtToLua.convert(nbtItem.get(key)));
@@ -261,7 +262,7 @@ public class LuaUtils {
                         return new ItemStackAPI(stack, table);
                     }
                 }
-                return new ItemStackAPI(ItemArgument.item(CommandBuildContext.simple(level.registryAccess(), level.enabledFeatures())).parse(new StringReader(string)).createItemStack(1));
+                return new ItemStackAPI(ItemArgument.INSTANCE.parse(new StringReader(string), Minecraft.getInstance().getConnection().getSuggestionsProvider()).createItemStack(1));
             } catch (Exception e) {
                 throw new LuaError("Could not parse item stack from string: " + string);
             }
@@ -402,7 +403,7 @@ public class LuaUtils {
         else if (block instanceof String string) {
             try {
                 Level level = WorldAPI.getCurrentWorld();
-                return BlockStateArgument.block(CommandBuildContext.simple(level.registryAccess(), level.enabledFeatures())).parse(new StringReader(string)).getState();
+                return BlockStateArgument.INSTANCE.parse(new StringReader(string), Minecraft.getInstance().getConnection().getSuggestionsProvider()).getState();
             } catch (Exception e) {
                 throw new LuaError("Could not parse block state from string: " + string);
             }

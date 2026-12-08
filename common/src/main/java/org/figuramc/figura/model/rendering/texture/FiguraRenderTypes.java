@@ -4,20 +4,21 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 
 import net.minecraft.client.renderer.rendertype.*;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.TriState;
@@ -92,8 +93,7 @@ public enum FiguraRenderTypes {
 
         public static final RenderType SOLID = new RenderType(
                 "figura_solid",
-                RenderSetup.builder(FiguraRenderPipelines.FIGURA_SOLID)
-                        .setOitPipelines(FiguraRenderPipelines.OIT_FIGURA_SOLID)
+                RenderSetup.builder(FiguraRenderPipelines::figuraSolid)
                         .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                         .setOutline(RenderSetup.OutlineProperty.NONE)
                         .createRenderSetup()
@@ -102,8 +102,7 @@ public enum FiguraRenderTypes {
         private static final BiFunction<Identifier, Boolean, RenderType> CUTOUT_EMISSIVE_SOLID = Util.memoize(
                 (texture, affectsOutline) ->
                         new RenderType("figura_cutout_emissive_solid",
-                                RenderSetup.builder(FiguraRenderPipelines.CUTOUT_EMISSIVE_SOLID)
-                                        .setOitPipelines(FiguraRenderPipelines.OIT_CUTOUT_EMISSIVE_SOLID)
+                                RenderSetup.builder(FiguraRenderPipelines::cutoutEmissiveSolid)
                                         .withTexture("Sampler0", texture)
                                         .affectsCrumbling()
                                         .sortOnUpload()
@@ -117,7 +116,7 @@ public enum FiguraRenderTypes {
         public static final Function<Identifier, RenderType> TEXTURED_PORTAL = Util.memoize(
                 texture -> new RenderType(
                         "figura_textured_portal",
-                        RenderSetup.builder(RenderPipelines.END_GATEWAY)
+                        RenderSetup.nonOitBuilder(RenderPipelines.endPortal(new RenderPipelines.EndPortalParameters(true, false)))
                                 
                                 .withTexture("Sampler0", texture)
                                 .withTexture("Sampler1", texture)
@@ -129,18 +128,17 @@ public enum FiguraRenderTypes {
         public static final Function<Identifier, RenderType> BLURRY = Util.memoize(
                 texture -> new RenderType(
                         "figura_blurry",
-                        RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT)
-                                .setOitPipelines(RenderPipelines.OIT_ENTITY)
+                        RenderSetup.builder(stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT, stage)))
                                 .affectsCrumbling()
                                 .sortOnUpload()
                                 .useLightmap()
                                 .useOverlay()
                                 .withTexture("Sampler0", texture, () -> {
                                     GpuDevice device = RenderSystem.getDevice();
-                                    AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
+                                    TextureHandle handle = Minecraft.getInstance().getTextureManager().getTexture(texture);
                                     // basically copy it the sampler the texture set to linear to blur it
-                                    return device.createSampler(abstractTexture.getSampler().getAddressModeU(), abstractTexture.getSampler().getAddressModeV(),
-                                            FilterMode.LINEAR, FilterMode.LINEAR, abstractTexture.getSampler().getMaxAnisotropy(), abstractTexture.getSampler().getMaxLod());
+                                    return device.createSampler(handle.sampler().getAddressModeU(), handle.sampler().getAddressModeV(),
+                                            FilterMode.LINEAR, FilterMode.LINEAR, handle.sampler().getMaxAnisotropy(), handle.sampler().getMaxLod());
                                 })
                                 .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                                 .createRenderSetup()
@@ -149,29 +147,29 @@ public enum FiguraRenderTypes {
 
         public static final RenderType ENTITY_GLINT = new RenderType(
                 "figura_entity_glint",
-                RenderSetup.builder(RenderPipelines.GLINT)
+                RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
                         .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
                         .setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
-                        .setOitPipelines(FiguraRenderPipelines.OIT_GLINT)
+                        .withForcedSolidModelPhase()
                         .createRenderSetup()
         );
 
         public static final RenderType GLINT = new RenderType(
                 "figura_glint",
-                RenderSetup.builder(RenderPipelines.GLINT)
+                RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
                         .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
                         .setTextureTransform(TextureTransform.GLINT_TEXTURING)
-                        .setOitPipelines(FiguraRenderPipelines.OIT_GLINT)
+                        .withForcedSolidModelPhase()
                         .createRenderSetup()
         );
 
         public static final Function<Identifier, RenderType> TEXTURED_GLINT = Util.memoize(
                 texture -> new RenderType(
                         "figura_textured_glint_direct",
-                        RenderSetup.builder(RenderPipelines.GLINT)
+                        RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
                                 .withTexture("Sampler0", texture)
                                 .setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
-                                .setOitPipelines(FiguraRenderPipelines.OIT_GLINT)
+                                .withForcedSolidModelPhase()
                                 .createRenderSetup()
                 )
         );
@@ -179,10 +177,6 @@ public enum FiguraRenderTypes {
 
     public static class FiguraRenderPipelines extends RenderPipelines {
         private static final RenderPipeline.Snippet FIGURA_SOLID_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET).withVertexShader(new FiguraIdentifier("core/solid")).withFragmentShader(new FiguraIdentifier("core/solid")).withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL).withPrimitiveTopology(PrimitiveTopology.QUADS).buildSnippet();
-
-        public static final RenderPipeline FIGURA_SOLID = register(RenderPipeline.builder(FIGURA_SOLID_SNIPPET).withLocation(new FiguraIdentifier("pipeline/solid")).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build());
-
-        public static final OitPipelineSet OIT_FIGURA_SOLID = OitPipelineSet.builder("figura_solid", RenderPipeline.builder(FIGURA_SOLID_SNIPPET)).build();
 
         private static final RenderPipeline.Snippet CUTOUT_EMISSIVE_SOLID_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
                 .withVertexShader("core/rendertype_beacon_beam")
@@ -194,25 +188,17 @@ public enum FiguraRenderTypes {
                 .withCull(false)
                 .buildSnippet();
 
-        public static final RenderPipeline CUTOUT_EMISSIVE_SOLID = register(RenderPipeline.builder(CUTOUT_EMISSIVE_SOLID_SNIPPET)
-                .withLocation(new FiguraIdentifier("pipeline/cutout_emissive_solid"))
-                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                .build());
+        public static RenderPipeline figuraSolid(OitStage stage) {
+            return translucent(stage, "figura_solid", FIGURA_SOLID_SNIPPET);
+        }
 
-        public static final OitPipelineSet OIT_CUTOUT_EMISSIVE_SOLID = OitPipelineSet.builder("figura_cutout_emissive_solid", RenderPipeline.builder(CUTOUT_EMISSIVE_SOLID_SNIPPET)).build();
+        public static RenderPipeline cutoutEmissiveSolid(OitStage stage) {
+            return translucent(stage, "figura_cutout_emissive_solid", CUTOUT_EMISSIVE_SOLID_SNIPPET);
+        }
 
-        // joinked vanilla GLINT pipeline
-        public static final OitPipelineSet OIT_GLINT = OitPipelineSet.builder("figura_glint", RenderPipeline.builder(GLOBALS_SNIPPET)
-                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-                .withBindGroupLayout(BindGroupLayouts.FOG)
-                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-                .withVertexShader("core/glint")
-                .withFragmentShader(new FiguraIdentifier("core/glint_oit"))
-                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
-                .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .withCull(false)
-                .withShaderDefine("OIT_ADDITIVE")
-        ).build();
+        private static RenderPipeline translucent(OitStage stage, String name, RenderPipeline.Snippet snippet) {
+            return dynamicPipeline(stage, name, s -> finishDynamicPipeline(RenderPipeline.builder(snippet), name, true, s,
+                    builder -> builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))));
+        }
     }
 }

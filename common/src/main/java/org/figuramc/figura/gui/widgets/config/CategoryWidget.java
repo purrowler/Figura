@@ -40,7 +40,9 @@ public class CategoryWidget extends AbstractContainerElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        int mouseX = gui.mouseX();
+        int mouseY = gui.mouseY();
         if (!isVisible())
             return;
 
@@ -52,7 +54,7 @@ public class CategoryWidget extends AbstractContainerElement {
             parent.parentScreen.renderPaperdoll = parentConfig.isToggled() && parent.isMouseOver(mouseX, mouseY) && isMouseOver(mouseX, mouseY);
 
         // children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     @Override

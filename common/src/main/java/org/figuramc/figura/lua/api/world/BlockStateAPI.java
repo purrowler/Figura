@@ -23,7 +23,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -267,15 +267,15 @@ public class BlockStateAPI {
     @LuaMethodDoc("blockstate.get_sounds")
     public Map<String, Object> getSounds() {
         Map<String, Object> sounds = new HashMap<>();
-        SoundType snd = blockState.getSoundType();
+        BlockSoundSet snd = blockState.getSounds(WorldAPI.getCurrentWorld());
 
-        sounds.put("pitch", snd.getPitch());
-        sounds.put("volume", snd.getVolume());
-        sounds.put("break", snd.getBreakSound().location().toString());
-        sounds.put("fall", snd.getFallSound().location().toString());
-        sounds.put("hit", snd.getHitSound().location().toString());
-        sounds.put("place", snd.getPlaceSound().location().toString());
-        sounds.put("step", snd.getStepSound().location().toString());
+        sounds.put("pitch", snd.pitch());
+        sounds.put("volume", snd.volume());
+        snd.breakSound().ifPresent(s -> sounds.put("break", s.value().location().toString()));
+        snd.fallSound().ifPresent(s -> sounds.put("fall", s.value().location().toString()));
+        snd.hitSound().ifPresent(s -> sounds.put("hit", s.value().location().toString()));
+        snd.placeSound().ifPresent(s -> sounds.put("place", s.value().location().toString()));
+        snd.stepSound().ifPresent(s -> sounds.put("step", s.value().location().toString()));
 
         return sounds;
     }

@@ -2,7 +2,8 @@ package org.figuramc.figura.utils;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.BufferUtils;
 
@@ -10,15 +11,14 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 
-public class FileTexture extends DynamicTexture {
+public class FileTexture {
 
     private final Identifier id;
 
     private FileTexture(NativeImage image, Identifier id) {
-        super(null, image);
         this.id = id;
 
-        Minecraft.getInstance().getTextureManager().register(id, this);
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(TextureResources.from2dImage(id::toString, image)));
     }
 
     public static FileTexture of(Path path) throws IOException {

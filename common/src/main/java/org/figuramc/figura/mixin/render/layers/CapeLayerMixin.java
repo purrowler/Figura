@@ -77,11 +77,11 @@ public abstract class CapeLayerMixin extends RenderLayer<AvatarRenderState, Play
         double o = Mth.sin(n);
         double p = -Mth.cos(n);
         float q = (float) e * 10f;
-        q = Mth.clamp(q, -6f, 32f);
+        q = Math.clamp(q, -6f, 32f);
         float r = (float) (d * o + m * p) * 100f;
-        r = Mth.clamp(r, 0f, 150f);
+        r = Math.clamp(r, 0f, 150f);
         float s = (float) (d * p - m * o) * 100f;
-        s = Mth.clamp(s, -20f, 20f);
+        s = Math.clamp(s, -20f, 20f);
         r = Math.max(r, 0f);
         float t = Mth.lerp(tickDelta, entityState.figura$bobO(), entityState.figura$bob());
         q += Mth.sin(Mth.lerp(tickDelta, entityState.figura$walkDistO(), entityState.figura$walkDist()) * 6f) * 32f * t;

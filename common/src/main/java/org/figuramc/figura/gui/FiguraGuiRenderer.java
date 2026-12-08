@@ -12,7 +12,7 @@ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -98,7 +98,7 @@ public class FiguraGuiRenderer extends PictureInPictureRenderer<FiguraGuiRenderS
             renderToTexture(state, new PoseStack(), sns);
             try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(sns);
                  RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                         () -> "Figura GUI", textureView, Optional.empty(), depthTextureView, java.util.OptionalDouble.empty())) {
+                         () -> "Figura GUI", net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH, textureView, Optional.empty(), depthTextureView, java.util.OptionalDouble.empty())) {
                 RenderSystem.bindDefaultUniforms(renderPass);
                 FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
             }
@@ -114,7 +114,7 @@ public class FiguraGuiRenderer extends PictureInPictureRenderer<FiguraGuiRenderS
         if (textureView == null) return;
         guiRenderState.addBlitToCurrentLayer(
                 new BlitRenderState(
-                        RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                        GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                         TextureSetup.singleTexture(textureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
                         state.pose(),
                         state.x0(), state.y0(), state.x1(), state.y1(),

@@ -191,7 +191,7 @@ public class SoundAPI {
             WeighedSoundEvents events = Minecraft.getInstance().getSoundManager().getSoundEvent(Identifier.parse(id));
             if (events != null) {
                 Sound sound = events.getSound(RandomSource.createThreadSafe());
-                if (sound != SoundManager.EMPTY_SOUND) {
+                if (sound != null) {
                     owner.noPermissions.remove(Permissions.CUSTOM_SOUNDS);
                     return new LuaSound(sound, id, events.getSubtitle(), owner);
                 }

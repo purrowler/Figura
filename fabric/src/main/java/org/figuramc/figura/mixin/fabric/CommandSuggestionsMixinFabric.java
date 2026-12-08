@@ -24,7 +24,7 @@ public abstract class CommandSuggestionsMixinFabric {
 
     @Unique private boolean emojiSuggestions;
 
-    @Inject(method = "updateCommandInfo", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/SharedSuggestionProvider;suggest(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture;"), locals = LocalCapture.CAPTURE_FAILSOFT)
+    @Inject(method = "updateCommandInfo", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/suggestions/SuggestionContext;suggest(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture;"), locals = LocalCapture.CAPTURE_FAILSOFT)
     private void addFiguraSuggestions(CallbackInfo ci, String string, StringReader stringReader, boolean bl, boolean bl2, int i, String string2, int j, Collection<String> collection) {
         emojiSuggestions = false;
         if (Configs.EMOJIS.value == 0)
@@ -37,7 +37,7 @@ public abstract class CommandSuggestionsMixinFabric {
             collection.addAll(emojis);
     }
 
-    @Inject(method = "updateCommandInfo", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/commands/SharedSuggestionProvider;suggest(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture;", shift = At.Shift.AFTER))
+    @Inject(method = "updateCommandInfo", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/commands/suggestions/SuggestionContext;suggest(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture;", shift = At.Shift.AFTER))
     private void afterSuggesting(CallbackInfo ci) {
         if (emojiSuggestions && Configs.EMOJIS.value >= 2)
             this.showSuggestions(false);

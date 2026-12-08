@@ -6,7 +6,6 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -49,11 +48,9 @@ public class TextureCustomization {
         // is there a way to check if an atlas exists without getAtlas? cause that is the only thing that will cause an error, and try catch blocks can be pricy
         try {
             // will throw an error if the resource location is not a texture atlas, ignored anyway
-            AbstractTexture atlas = Minecraft.getInstance().getTextureManager().getTexture(resourceLocation);
-            if (!(atlas instanceof TextureAtlas))
-                throw new LuaError("Resource is not a texture atlas: " + resourceLocation);
+            TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(resourceLocation);
 
-            GpuTexture atlasGpuTexture = atlas.getTexture();
+            GpuTexture atlasGpuTexture = atlas.getTexture().texture();
             TextureAtlasAccessor atlasAccessor = (TextureAtlasAccessor) atlas;
             NativeImage nativeImage = new NativeImage(atlasAccessor.figura$getWidth(), atlasAccessor.figura$getHeight(), false);
             int width = atlasAccessor.figura$getWidth();
@@ -61,7 +58,8 @@ public class TextureCustomization {
 
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Atlas Read Buffer", 9, width * height * atlasGpuTexture.getFormat().blockSize());
-            encoder.copyTextureToBuffer(atlasGpuTexture, gpuBuffer, 0, () -> {
+            encoder.copyTextureToBuffer(atlasGpuTexture, gpuBuffer, 0, 0);
+            RenderSystem.queueFencedTask(() -> {
                 try (com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView readView = gpuBuffer.map(true, false)) {
                     for (int k = 0; k < height; k++) {
                         for (int l = 0; l < width; l++) {
@@ -71,7 +69,7 @@ public class TextureCustomization {
                     }
                 }
                 gpuBuffer.close();
-            }, 0);
+            });
             return avatar.registerTexture(name, nativeImage, false);
         } catch (Exception ignored) {}
         try {

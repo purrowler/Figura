@@ -1,7 +1,7 @@
 package org.figuramc.figura.gui;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.util.LightCoordsUtil;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.gui.widgets.permissions.PlayerPermPackElement;
@@ -79,7 +79,7 @@ public class FiguraPortraitRenderer extends PictureInPictureRenderer<FiguraPortr
                 this.renderToTexture(pictureInPictureRenderState, poseStack, sns);
                 try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(sns);
                      RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                             () -> "Figura Portrait", textureEntry.textureView, Optional.empty(), textureEntry.depthTextureView, OptionalDouble.empty())) {
+                             () -> "Figura Portrait", net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH, textureEntry.textureView, Optional.empty(), textureEntry.depthTextureView, OptionalDouble.empty())) {
                     RenderSystem.bindDefaultUniforms(renderPass);
                     FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
                 }
@@ -131,7 +131,7 @@ public class FiguraPortraitRenderer extends PictureInPictureRenderer<FiguraPortr
 
             guiRenderState.addBlitToCurrentLayer(
                     new BlitRenderState(
-                            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                             TextureSetup.singleTexture(entry.textureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
                             pictureInPictureRenderState.pose(),
                             pictureInPictureRenderState.x0(),
@@ -153,12 +153,12 @@ public class FiguraPortraitRenderer extends PictureInPictureRenderer<FiguraPortr
         if (pictureInPictureRenderState.fallbackSkin() != null) {
             Identifier texture = pictureInPictureRenderState.fallbackSkin();
             // render skin
-            GpuTextureView gpuTextureView = Minecraft.getInstance().getTextureManager().getTexture(texture).getTextureView();
-            GpuSampler sampler = Minecraft.getInstance().getTextureManager().getTexture(texture).getSampler();
+            GpuTextureView gpuTextureView = Minecraft.getInstance().getTextureManager().getTexture(texture).textureView();
+            GpuSampler sampler = Minecraft.getInstance().getTextureManager().getTexture(texture).sampler();
 
             guiRenderState.addBlitToCurrentLayer(
                     new BlitRenderState(
-                            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                             TextureSetup.singleTexture(gpuTextureView, sampler),
                             pictureInPictureRenderState.pose(),
                             pictureInPictureRenderState.x0(),
@@ -178,7 +178,7 @@ public class FiguraPortraitRenderer extends PictureInPictureRenderer<FiguraPortr
             // hat
             guiRenderState.addBlitToCurrentLayer(
                     new BlitRenderState(
-                            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                             TextureSetup.singleTexture(gpuTextureView, sampler),
                             pictureInPictureRenderState.pose(),
                             pictureInPictureRenderState.x0(),
@@ -195,11 +195,11 @@ public class FiguraPortraitRenderer extends PictureInPictureRenderer<FiguraPortr
                     )
             );
         } else {
-            GpuTextureView gpuTextureView = Minecraft.getInstance().getTextureManager().getTexture(PlayerPermPackElement.UNKNOWN).getTextureView();
-            GpuSampler sampler = Minecraft.getInstance().getTextureManager().getTexture(PlayerPermPackElement.UNKNOWN).getSampler();
+            GpuTextureView gpuTextureView = Minecraft.getInstance().getTextureManager().getTexture(PlayerPermPackElement.UNKNOWN).textureView();
+            GpuSampler sampler = Minecraft.getInstance().getTextureManager().getTexture(PlayerPermPackElement.UNKNOWN).sampler();
             guiRenderState.addBlitToCurrentLayer(
                     new BlitRenderState(
-                            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                             TextureSetup.singleTexture(gpuTextureView, sampler),
                             pictureInPictureRenderState.pose(),
                             pictureInPictureRenderState.x0(),

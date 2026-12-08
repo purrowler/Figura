@@ -97,7 +97,7 @@ public class Emojis {
     public static MutableComponent applyEmojis(Component text) {
         Component newText = TextUtils.parseLegacyFormatting(text);
         MutableComponent ret = Component.empty();
-        newText.visit((style, string) -> {
+        newText.visitUnbounded((style, string) -> {
             ret.append(convertEmoji(string, style));
             return Optional.empty();
         }, Style.EMPTY);

@@ -22,7 +22,7 @@ public class BooleanElement extends AbstractConfigElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         if (!this.isVisible()) return;
 
         // reset enabled
@@ -39,7 +39,7 @@ public class BooleanElement extends AbstractConfigElement {
         this.button.setMessage(text);
 
         // super render
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     @Override

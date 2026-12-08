@@ -48,7 +48,7 @@ public class SoundsList extends AbstractList {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         // background and scissors
         UIHelper.blitSliced(gui, getX(), getY(), getWidth(), getHeight(), UIHelper.OUTLINE_FILL);
         enableScissors(gui);
@@ -57,7 +57,7 @@ public class SoundsList extends AbstractList {
             updateEntries();
 
         // children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
 
         // reset scissor
         gui.disableScissor();
@@ -143,7 +143,9 @@ public class SoundsList extends AbstractList {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor gui) {
+            int mouseX = gui.mouseX();
+            int mouseY = gui.mouseY();
             if (!this.isVisible()) return;
 
             int x = getX();
@@ -170,7 +172,7 @@ public class SoundsList extends AbstractList {
             gui.text(font, size, x + width - 96 - font.width(size), textY, UIHelper.adjustColor(0xFFFFFF));
 
             // render children
-            super.extractRenderState(gui, mouseX, mouseY, delta);
+            super.extractRenderState(gui);
         }
 
         @Override

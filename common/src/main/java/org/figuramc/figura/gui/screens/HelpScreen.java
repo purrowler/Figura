@@ -62,14 +62,14 @@ public class HelpScreen extends AbstractPanelScreen {
                 double mouseX = mouseButtonEvent.x();
                 double mouseY = mouseButtonEvent.y();
 
-                if (Configs.EASTER_EGGS.value && this.isHoveredOrFocused() && this.isMouseOver(mouseX, mouseY) && mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+                if (Configs.EASTER_EGGS.value && (this.isHovered() || this.isFocused()) && this.isMouseOver(mouseX, mouseY) && mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                     int dim = getTextureSize();
                     int x = (int) (Math.random() * dim) + getX() + 2;
                     int y = (int) (Math.random() * dim) + getY() + 2;
                     addRenderableOnly(new ParticleWidget(x, y, ParticleTypes.HEART));
 
                     boolean purr = Math.random() < 0.95;
-                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(purr ? SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound() : SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound(), 1f));
+                    (purr ? SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound() : SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound()).ifPresent(sound -> minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound)));
                     return false;
                 }
 
@@ -92,7 +92,7 @@ public class HelpScreen extends AbstractPanelScreen {
     public void tick() {
         super.tick();
 
-        if (FiguraMod.ticks % 5 == 0 && kofi.isHoveredOrFocused()) {
+        if (FiguraMod.ticks % 5 == 0 && (kofi.isHovered() || kofi.isFocused())) {
             int x = (int) (Math.random() * kofi.getWidth()) + kofi.getX();
             int y = (int) (Math.random() * kofi.getHeight()) + kofi.getY();
             addRenderableOnly(new ParticleWidget(x, y, ParticleTypes.HAPPY_VILLAGER));
@@ -109,7 +109,7 @@ public class HelpScreen extends AbstractPanelScreen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor gui) {
             int x = getRawX();
             int y = getRawY();
 
@@ -126,7 +126,7 @@ public class HelpScreen extends AbstractPanelScreen {
             gui.fill(x0, y0, x1, y1, 0xFFFFFFFF);
 
             // text
-            super.extractRenderState(gui, mouseX, mouseY, delta);
+            super.extractRenderState(gui);
         }
     }
 }

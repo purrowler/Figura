@@ -193,7 +193,7 @@ public class RendererAPI {
             value = "renderer.set_shadow_radius"
     )
     public RendererAPI setShadowRadius(Float shadowRadius) {
-        this.shadowRadius = shadowRadius == null ? null : Mth.clamp(shadowRadius, 0f, 12f);
+        this.shadowRadius = shadowRadius == null ? null : Math.clamp(shadowRadius, 0f, 12f);
         return this;
     }
 

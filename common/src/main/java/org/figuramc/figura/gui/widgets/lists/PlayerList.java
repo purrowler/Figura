@@ -84,7 +84,7 @@ public class PlayerList extends AbstractList {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         int x = getX();
         int y = getY();
         int width = getWidth();
@@ -122,7 +122,7 @@ public class PlayerList extends AbstractList {
             pack.setY(y + playerY);
 
             if (pack.getY() + pack.getHeight() > minY && pack.getY() < maxY)
-                pack.extractRenderState(gui, mouseX, mouseY, delta);
+                pack.extractRenderState(gui);
 
             playerY += pack.getHeight() + 8;
         }
@@ -131,7 +131,7 @@ public class PlayerList extends AbstractList {
         gui.disableScissor();
 
         // render children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package org.figuramc.figura.lua.api.particle;
 
+import net.minecraft.commands.ParseContext;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
@@ -42,14 +43,14 @@ public class ParticleAPI {
 
     private ParticleOptions parse(String id) throws CommandSyntaxException {
         id = convertOldToNewParticleFormat(id);
-        HolderLookup.Provider registries = WorldAPI.getCurrentWorld().registryAccess();
+        ParseContext context = Minecraft.getInstance().getConnection().getSuggestionsProvider();
         try {
-            return ParticleArgument.readParticle(new StringReader(id), registries);
+            return ParticleArgument.INSTANCE.parse(new StringReader(id), context);
         } catch (CommandSyntaxException e) {
             if (id.contains("{"))
                 throw e;
             try {
-                return ParticleArgument.readParticle(new StringReader(id + "{color:[1.0,1.0,1.0,1.0]}"), registries);
+                return ParticleArgument.INSTANCE.parse(new StringReader(id + "{color:[1.0,1.0,1.0,1.0]}"), context);
             } catch (CommandSyntaxException ignored) {
                 throw e;
             }

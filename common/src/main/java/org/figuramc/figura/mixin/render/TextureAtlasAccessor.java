@@ -6,7 +6,6 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Intrinsic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
-import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.Map;
 
@@ -17,10 +16,10 @@ public interface TextureAtlasAccessor {
     Map<Identifier, TextureAtlasSprite> figura$getTexturesByName();
 
     @Intrinsic
-    @Invoker("getWidth")
+    @Accessor("width")
     int figura$getWidth();
 
     @Intrinsic
-    @Invoker("getHeight")
+    @Accessor("height")
     int figura$getHeight();
 }

@@ -101,7 +101,7 @@ public class AvatarList extends AbstractList {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         int x = getX();
         int y = getY();
         int width = getWidth();
@@ -132,7 +132,7 @@ public class AvatarList extends AbstractList {
             avatar.setY(y + yOffset);
 
             if (avatar.getY() + avatar.getHeight() > y + scissorsY)
-                avatar.extractRenderState(gui, mouseX, mouseY, delta);
+                avatar.extractRenderState(gui);
 
             yOffset += avatar.getHeight() + 2;
             if (yOffset > height)
@@ -143,7 +143,7 @@ public class AvatarList extends AbstractList {
         gui.disableScissor();
 
         // render children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
 
         // loading badge
         if (!LocalAvatarFetcher.isLoaded())

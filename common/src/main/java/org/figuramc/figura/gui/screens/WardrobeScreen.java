@@ -233,7 +233,7 @@ public class WardrobeScreen extends AbstractPanelScreen {
             motdWidget.setMessage(motd);
         }
 
-        motdWidget.visible = motdWidget.getHeight() > 48;
+        motdWidget.setVisible(motdWidget.getHeight() > 48);
     }
 
     @Override

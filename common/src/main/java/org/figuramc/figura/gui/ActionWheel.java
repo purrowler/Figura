@@ -8,7 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -79,8 +79,8 @@ public class ActionWheel {
         leftSlots = (int) Math.floor(slots / 2d);
         rightSlots = (int) Math.ceil(slots / 2d);
 
-        mouseX = minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
-        mouseY = minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
+        mouseX = minecraft.mouseHandler.getScaledXPos(window);
+        mouseY = minecraft.mouseHandler.getScaledYPos(window);
 
         // calculate selected slot
         FiguraMod.pushProfiler("selectedSlot");
@@ -179,7 +179,7 @@ public class ActionWheel {
             // render icon
             // Color is now implemented through vertex colors rather than the color modulator
             int tintColor = color != null ? ColorUtils.rgbaToIntARGB(FiguraVec4.of(color.x, color.y, color.z, 1.0f)) : -1;
-            gui.blit(RenderPipelines.GUI_TEXTURED, ICONS,
+            gui.blit(GuiPipeline.TEXTURED, ICONS,
                     (int) Math.round(x), (int) Math.round(y),
                     action.scroll != null ? 24f : action.toggle != null ? action.isToggled() ? 16f : 8f : 0f, color == null ? 0f : 8f,
                     8, 8,
@@ -206,7 +206,7 @@ public class ActionWheel {
             // texture
             Action.TextureData texture = action.getTexture(isSelected);
             if (texture != null) {
-                gui.blit(RenderPipelines.GUI_TEXTURED, texture.texture.getLocation(),
+                gui.blit(GuiPipeline.TEXTURED, texture.texture.getLocation(),
                         (int) Math.round(xOff - texture.width * texture.scale / 2d),
                         (int) Math.round(yOff - texture.height * texture.scale / 2d),
                         (float) texture.u, (float) texture.v,
@@ -471,7 +471,7 @@ public class ActionWheel {
 
             // we now use vertex colors
             int tintColor = color != null ? ColorUtils.rgbaToIntARGB(FiguraVec4.of(color.x, color.y, color.z, 1.0f)) : -1;
-            gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, y,  u, color == null ? v : v + 128, 64, h,64, rh, 256, 256, tintColor);
+            gui.blit(GuiPipeline.TEXTURED, TEXTURE, 0, y,  u, color == null ? v : v + 128, 64, h,64, rh, 256, 256, tintColor);
 
             pose.popMatrix();
         }

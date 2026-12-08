@@ -4,7 +4,7 @@ import com.mojang.blaze3d.Blaze3D;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.font.GlyphInfo;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
@@ -33,7 +34,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -300,7 +301,7 @@ public final class UIHelper {
     }
 
     public static void blit(GuiGraphicsExtractor gui, int x, int y, int width, int height, Identifier texture) {
-        gui.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0f, 0f, width, height, 1, 1, 1, 1);
+        gui.blit(GuiPipeline.TEXTURED, texture, x, y, 0f, 0f, width, height, 1, 1, 1, 1);
     }
 
     public static void renderAnimatedBackground(GuiGraphicsExtractor gui, Identifier texture, float x, float y, float width, float height, float textureWidth, float textureHeight, double speed, float delta) {
@@ -382,16 +383,16 @@ public final class UIHelper {
     public static void renderHalfTexture(GuiGraphicsExtractor gui, int x, int y, int width, int height, float u, float v, int regionWidth, int regionHeight, int textureWidth, int textureHeight, Identifier texture) {
         // left
         int w = width / 2;
-        gui.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, height, w, regionHeight, textureWidth, textureHeight);
+        gui.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, w, height, w, regionHeight, textureWidth, textureHeight);
 
         // right
         x += w;
         if (width % 2 == 1) w++;
-        gui.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u + regionWidth - w, v, w, height, w, regionHeight, textureWidth, textureHeight);
+        gui.blit(GuiPipeline.TEXTURED, texture, x, y, u + regionWidth - w, v, w, height, w, regionHeight, textureWidth, textureHeight);
     }
 
     public static void renderSprite(GuiGraphicsExtractor gui, int x, int y, int z, int width, int height, TextureAtlasSprite sprite) {
-        gui.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, z);
+        gui.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height, z);
     }
 
     private static void quad(GuiGraphicsExtractor gui, Matrix3x2f pose, float x, float y, float width, float height, float u, float v, float regionWidth, float regionHeight, int textureWidth, int textureHeight, @Nullable Identifier texture) {
@@ -408,18 +409,17 @@ public final class UIHelper {
 
         TextureSetup setup;
         if (texture != null) {
-            AbstractTexture gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
-            setup = TextureSetup.singleTexture(gpuTexture.getTextureView(), gpuTexture.getSampler());
+            TextureHandle gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
+            setup = TextureSetup.singleTexture(gpuTexture.textureView(), gpuTexture.sampler());
         } else {
             setup = TextureSetup.noTexture();
         }
-        ((GuiGraphicsAccessor)gui).figura$getRenderState().addBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED, setup, pose, (int) x, (int) y, (int) x1, (int) y1, u0, u1, v0, v1, -1, ((GuiGraphicsAccessor)gui).figura$getScissorStack().peek()));
+        ((GuiGraphicsAccessor)gui).figura$getRenderState().addBlitToCurrentLayer(new BlitRenderState(GuiPipeline.TEXTURED, setup, pose, (int) x, (int) y, (int) x1, (int) y1, u0, u1, v0, v1, -1, ((GuiGraphicsAccessor)gui).figura$getScissorStack().peek()));
     }
 
     public static void renderWithoutScissors(GuiGraphicsExtractor gui, Consumer<GuiGraphicsExtractor> toRun) {
         // very jank
         gui.enableScissor(0, 0, 1, 1);
-        RenderSystem.disableScissorForRenderTypeDraws();
         toRun.accept(gui);
         gui.disableScissor();
     }

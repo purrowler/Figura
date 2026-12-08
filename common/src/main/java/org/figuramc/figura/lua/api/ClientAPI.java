@@ -4,6 +4,7 @@ import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -38,6 +39,7 @@ import org.figuramc.figura.math.vector.FiguraVec2;
 import org.figuramc.figura.math.vector.FiguraVec3;
 import org.figuramc.figura.mixin.gui.GuiAccessor;
 import org.figuramc.figura.mixin.gui.PlayerTabOverlayAccessor;
+import org.figuramc.figura.mixin.input.MouseHandlerAccessor;
 import org.figuramc.figura.mixin.render.AtlasManagerAccessor;
 import org.figuramc.figura.utils.*;
 import org.joml.Vector3f;
@@ -176,7 +178,9 @@ public class ClientAPI {
     @LuaWhitelist
     @LuaMethodDoc("client.get_sound_statistics")
     public static String getSoundStatistics() {
-        return Minecraft.getInstance().getSoundManager().getChannelDebugString();
+        DebugFact fact = new DebugFact();
+        Minecraft.getInstance().getSoundManager().fillChannelDebug(fact);
+        return fact.result().getString();
     }
 
     @LuaWhitelist
@@ -267,8 +271,8 @@ public class ClientAPI {
     @LuaWhitelist
     @LuaMethodDoc("client.get_mouse_pos")
     public static FiguraVec2 getMousePos() {
-        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-        return FiguraVec2.of(mouse.xpos(), mouse.ypos());
+        MouseHandlerAccessor mouse = (MouseHandlerAccessor) Minecraft.getInstance().mouseHandler;
+        return FiguraVec2.of(mouse.figura$getXpos(), mouse.figura$getYpos());
     }
 
     @LuaWhitelist

@@ -5,7 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.figuramc.figura.FiguraMod;
@@ -94,10 +94,10 @@ public class PanelSelectorWidget extends AbstractContainerElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         UIHelper.blitSliced(gui, getX(), getY(), selected.getX() - getX(), getHeight() - 4, BACKGROUND);
         UIHelper.blitSliced(gui, selected.getX() + selected.getWidth(), getY(), getWidth() - selected.getX() - selected.getWidth(), getHeight() - 4, BACKGROUND);
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     public boolean cycleTab(int keyCode) {
@@ -159,8 +159,10 @@ public class PanelSelectorWidget extends AbstractContainerElement {
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
-            super.extractContents(gui, mouseX, mouseY, delta);
+        public void extractContents(GuiGraphicsExtractor gui) {
+            int mouseX = gui.mouseX();
+            int mouseY = gui.mouseY();
+            super.extractContents(gui);
             boolean iconOnly = iconsOnly();
 
             if (iconOnly && this.isMouseOver(mouseX, mouseY))
@@ -169,10 +171,10 @@ public class PanelSelectorWidget extends AbstractContainerElement {
 
         @Override
         protected void renderTexture(GuiGraphicsExtractor gui, float delta) {
-            UIHelper.blitSliced(gui, getX(), getY(), getWidth(), getHeight(), isSelected() ? 24f : 0f, this.isHoveredOrFocused() ? 24f : 0f, 24, 24, 48, 48, TEXTURE);
+            UIHelper.blitSliced(gui, getX(), getY(), getWidth(), getHeight(), isSelected() ? 24f : 0f, (this.isHovered() || this.isFocused()) ? 24f : 0f, 24, 24, 48, 48, TEXTURE);
 
             int size = getTextureSize();
-            gui.blit(RenderPipelines.GUI_TEXTURED, texture, getX() + (iconsOnly() ? (getWidth() - size) / 2 : 2), getY() + (getHeight() - size) / 2 + (!isSelected() ? 2 : 0),  u, v, size, size, regionSize, regionSize, textureWidth, textureHeight);
+            gui.blit(GuiPipeline.TEXTURED, texture, getX() + (iconsOnly() ? (getWidth() - size) / 2 : 2), getY() + (getHeight() - size) / 2 + (!isSelected() ? 2 : 0),  u, v, size, size, regionSize, regionSize, textureWidth, textureHeight);
         }
 
         @Override

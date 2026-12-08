@@ -47,7 +47,7 @@ public class TextUtils {
         MutableComponent[] currentText = {Component.empty()};
 
         // iterate over the text
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             // split text based on regex
             String[] lines = string.split(regex, -1);
 
@@ -77,7 +77,7 @@ public class TextUtils {
 
     public static Component removeClickableObjects(FormattedText text, Predicate<ClickEvent> pred) {
         MutableComponent ret = Component.empty();
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             ret.append(Component.literal(string).withStyle(style.getClickEvent() != null && pred.test(style.getClickEvent()) ? style.withClickEvent(null) : style));
             return Optional.empty();
         }, Style.EMPTY);
@@ -256,7 +256,7 @@ public class TextUtils {
         MutableComponent ret = Component.empty();
 
         int[] ints = {beginIndex, times};
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             // test predicate
             if (!predicate.test(string, style)) {
                 ret.append(Component.literal(string).withStyle(style));
@@ -356,7 +356,7 @@ public class TextUtils {
 
     public static Component replaceStyle(FormattedText text, Style newStyle, Predicate<Style> predicate) {
         MutableComponent ret = Component.empty();
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             ret.append(Component.literal(string).withStyle(predicate.test(style) ? newStyle.applyTo(style) : style));
             return Optional.empty();
         }, Style.EMPTY);
@@ -365,7 +365,7 @@ public class TextUtils {
 
     public static Component setStyleAtWidth(FormattedText text, int width, Font font, Style newStyle) {
         MutableComponent ret = Component.empty();
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             MutableComponent current = Component.literal(string).withStyle(style);
 
             int prevWidth = font.width(ret);
@@ -414,7 +414,7 @@ public class TextUtils {
             return c;
 
         MutableComponent builder = Component.empty();
-        formattedText.visit((style, string) -> {
+        formattedText.visitUnbounded((style, string) -> {
             builder.append(Component.literal(string).withStyle(style));
             return Optional.empty();
         }, Style.EMPTY);
@@ -424,7 +424,7 @@ public class TextUtils {
     public static Component substring(FormattedText text, int beginIndex, int endIndex) {
         StringBuilder counter = new StringBuilder();
         MutableComponent builder = Component.empty();
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             int index = counter.length();
             int len = string.length();
 
@@ -442,7 +442,7 @@ public class TextUtils {
 
     public static Component parseLegacyFormatting(FormattedText text) {
         MutableComponent builder = Component.empty();
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             formatting: {
                 // check for the string have the formatting char
                 if (!string.contains("§"))
@@ -484,7 +484,7 @@ public class TextUtils {
 
     public static Component reverse(FormattedText text) {
         MutableComponent[] builder = {Component.empty()};
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             StringBuilder str = new StringBuilder(string).reverse();
             builder[0] = Component.literal(str.toString()).withStyle(style).append(builder[0]);
             return Optional.empty();
@@ -493,7 +493,7 @@ public class TextUtils {
     }
 
     public static Component trim(FormattedText text) {
-        String string = text.getString();
+        String string = text.getString(Integer.MAX_VALUE);
         int start = 0;
         int end = string.length();
 
@@ -529,7 +529,7 @@ public class TextUtils {
 
     public static Style componentStyleAtWidth(Font font, Component text, int pos) {
         StringSplitter.WidthLimitedCharSink widthLimitedCharSink = font.getSplitter().new WidthLimitedCharSink((float) pos);
-        return text.visit((style, string) -> StringDecomposer.iterateFormatted(string, style, widthLimitedCharSink) ? Optional.empty() : Optional.of(style), Style.EMPTY).orElse(null);
+        return text.visitUnbounded((style, string) -> StringDecomposer.iterateFormatted(string, style, widthLimitedCharSink) ? Optional.empty() : Optional.of(style), Style.EMPTY).orElse(null);
     }
 
     public enum Alignment {

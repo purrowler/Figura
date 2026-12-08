@@ -49,7 +49,7 @@ public class ClickableTextHelper {
             List<TextNode> nodes = new ArrayList<>();
 
             // Convert the Text into a list
-            TextUtils.formattedTextToText(curLine).visit((style, string) -> {
+            TextUtils.formattedTextToText(curLine).visitUnbounded((style, string) -> {
                 nodes.add(new TextNode(string, style));
                 return Optional.empty();
             }, Style.EMPTY);

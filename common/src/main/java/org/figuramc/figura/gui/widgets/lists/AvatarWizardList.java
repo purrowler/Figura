@@ -34,7 +34,7 @@ public class AvatarWizardList extends AbstractList {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         int x = getX();
         int y = getY();
         int width = getWidth();
@@ -92,7 +92,7 @@ public class AvatarWizardList extends AbstractList {
         }
 
         // children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
 
         // reset scissor
         gui.disableScissor();
@@ -155,9 +155,9 @@ public class AvatarWizardList extends AbstractList {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor gui) {
             if (!isVisible()) return;
-            super.extractRenderState(gui, mouseX, mouseY, delta);
+            super.extractRenderState(gui);
 
             Font font = Minecraft.getInstance().font;
             MutableComponent name = this.name.copy();

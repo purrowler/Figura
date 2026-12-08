@@ -132,7 +132,7 @@ public class Badges {
     }
 
     public static boolean hasCustomBadges(Component text) {
-        return text.visit((style, string) -> string.contains("${badges}") || string.contains("${segdab}") ? FormattedText.STOP_ITERATION : Optional.empty(), Style.EMPTY).isPresent();
+        return text.visitUnbounded((style, string) -> string.contains("${badges}") || string.contains("${segdab}") ? FormattedText.STOP_ITERATION : Optional.empty(), Style.EMPTY).isPresent();
     }
 
     public static Component appendBadges(Component text, UUID id, boolean allow) {

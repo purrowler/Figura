@@ -3,7 +3,7 @@ package org.figuramc.figura.gui.widgets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -74,11 +74,11 @@ public class SwitchButton extends Button {
         int y = getY();
 
         // render switch
-        gui.blit(RenderPipelines.GUI_TEXTURED, SWITCH_TEXTURE, x + 5, y + 5, 10f, (this.toggled ? 20f : 0f) + (this.isHoveredOrFocused() ? 10f : 0f),20, 10, 20, 10, 30, 40);
+        gui.blit(GuiPipeline.TEXTURED, SWITCH_TEXTURE, x + 5, y + 5, 10f, (this.toggled ? 20f : 0f) + ((this.isHovered() || this.isFocused()) ? 10f : 0f),20, 10, 20, 10, 30, 40);
 
         // render head
         headPos = (float) Mth.lerp(1f - Math.pow(0.2f, delta), headPos, this.toggled ? 20f : 0f);
-        gui.blit(RenderPipelines.GUI_TEXTURED, SWITCH_TEXTURE, Math.round(x + headPos), y, 0f, this.isHoveredOrFocused() ? 20f : 0f, 10, 20,10, 20, 30, 40);
+        gui.blit(GuiPipeline.TEXTURED, SWITCH_TEXTURE, Math.round(x + headPos), y, 0f, (this.isHovered() || this.isFocused()) ? 20f : 0f, 10, 20,10, 20, 30, 40);
     }
 
     @Override

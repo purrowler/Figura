@@ -58,7 +58,9 @@ public class PianoWidget extends AbstractContainerElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        int mouseX = gui.mouseX();
+        int mouseY = gui.mouseY();
         this.setHovered(this.isMouseOver(mouseX, mouseY));
 
         // background
@@ -71,7 +73,7 @@ public class PianoWidget extends AbstractContainerElement {
             key.setHovered(key.isMouseOver(mouseX, mouseY));
 
         // render children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
 
         if (pressed && hovered != lastHovered && hovered != null)
             hovered.run();
@@ -96,12 +98,12 @@ public class PianoWidget extends AbstractContainerElement {
                 Vec3 vec =  Minecraft.getInstance().player == null ? new Vec3(0, 0, 0) : Minecraft.getInstance().player.position();
                 sound.pos(vec.x, vec.y, vec.z).pitch(pitch).play();
             } else {
-                soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HARP.value(), pitch, 1f));
+                soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HARP, pitch, 1f));
             }
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        public void extractContents(GuiGraphicsExtractor gui) {
             if (!this.isVisible())
                 return;
 

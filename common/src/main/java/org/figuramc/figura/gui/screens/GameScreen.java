@@ -149,7 +149,7 @@ public class GameScreen extends AbstractPanelScreen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor gui) {
             Matrix3x2fStack pose = gui.pose();
             pose.pushMatrix();
             pose.scale(scale, scale);

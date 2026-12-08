@@ -1,7 +1,7 @@
 package org.figuramc.figura.gui.widgets;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.figuramc.figura.utils.ui.UIHelper;
@@ -17,7 +17,7 @@ public class IconButton extends Button {
         this.renderDefaultTexture(gui, delta);
 
         int size = getTextureSize();
-        gui.blit(RenderPipelines.GUI_TEXTURED, texture, getX() + 2, getY() + (getHeight() - size) / 2,  u, v, size, size, regionSize, regionSize, textureWidth, textureHeight);
+        gui.blit(GuiPipeline.TEXTURED, texture, getX() + 2, getY() + (getHeight() - size) / 2,  u, v, size, size, regionSize, regionSize, textureWidth, textureHeight);
     }
 
     @Override

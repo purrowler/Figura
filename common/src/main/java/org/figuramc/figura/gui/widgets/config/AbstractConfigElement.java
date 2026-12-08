@@ -40,7 +40,9 @@ public abstract class AbstractConfigElement extends AbstractContainerElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        int mouseX = gui.mouseX();
+        int mouseY = gui.mouseY();
         if (!this.isVisible()) return;
 
         // vars
@@ -55,7 +57,7 @@ public abstract class AbstractConfigElement extends AbstractContainerElement {
         renderTitle(gui, font, textY);
 
         // render children
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     public void renderTitle(GuiGraphicsExtractor gui, Font font, int y) {

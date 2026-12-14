@@ -44,8 +44,7 @@ dependencies {
     testCompileOnly fileTree(dir: "$rootProject.projectDir/libs", include: '*.jar')
 
     // Mods
-    //modCompileOnly "maven.modrinth:iris:$iris"
-    modCompileOnly fileTree(dir: "$rootProject.projectDir/libs", include: "iris-*.jar") // temporary
+    modCompileOnly "maven.modrinth:iris:$iris"
     modCompileOnly "maven.modrinth:immediatelyfast:$immediately_fast"
 }
 

@@ -377,7 +377,9 @@ public class EntityAPI<T extends Entity> {
         checkEntity();
         TagValueOutput tag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, WorldAPI.getCurrentWorld().registryAccess());
         entity.saveWithoutId(tag);
-        return (LuaTable) NbtToLua.convert(tag.buildResult());
+        CompoundTag nbt = tag.buildResult();
+        nbt.getDouble("fall_distance").ifPresent(distance -> nbt.putFloat("FallDistance", distance.floatValue()));
+        return (LuaTable) NbtToLua.convert(nbt);
     }
 
     @LuaWhitelist

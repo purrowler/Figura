@@ -64,10 +64,10 @@ public class ChatComponentMixin {
         Avatar localPlayer = AvatarManager.getAvatarForPlayer(FiguraMod.getLocalPlayerUUID());
         if (localPlayer != null) {
             TextUtils.allowScriptEvents = true;
-            String json = ComponentSerialization.CODEC.encodeStart(this.minecraft.player.registryAccess().createSerializationContext(JsonOps.INSTANCE), message).getOrThrow().toString();
+            String json = ComponentSerialization.CODEC.encodeStart(this.minecraft.player.registryAccess().createSerializationContext(JsonOps.INSTANCE), message).result().map(Object::toString).orElse(null);
             TextUtils.allowScriptEvents = false;
 
-            Pair<String, Integer> event = localPlayer.chatReceivedMessageEvent(message.getString(), json);
+            Pair<String, Integer> event = json == null ? null : localPlayer.chatReceivedMessageEvent(message.getString(), json);
             if (event != null) {
                 String newMessage = event.getFirst();
                 if (newMessage == null)
